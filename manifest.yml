@@ -1,0 +1,129 @@
+# Driftwatch — decision drift radar for Jira.
+# Replace app.id after `forge register` (see README).
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+
+modules:
+  jira:projectPage:
+    - key: driftwatch-project-page
+      title: Driftwatch
+      resource: frontend
+      resolver:
+        function: resolver
+
+  # The same engine as an MCP server, so Rovo custom agents and third-party
+  # MCP clients can ask "what has this team decided, and where has the work
+  # drifted from it?" without opening the UI.
+  rovo:mcp:
+    - key: driftwatch-mcp
+      name: Driftwatch
+      tools:
+        - find-drift
+        - list-decisions
+        - explain-finding
+        - record-decision
+
+  action:
+    - key: find-drift
+      name: Find decision drift
+      function: findDrift
+      actionVerb: GET
+      description: >
+        List places where a team's recorded decisions and the current Jira and
+        Confluence state disagree (dependency freezes, API freezes, release
+        dates, scope cuts, ownership), each with its evidence links.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: Key of the Jira project to inspect, for example PAY.
+        minSeverity:
+          title: Minimum severity
+          type: string
+          required: false
+          description: One of low, medium or high. Defaults to medium.
+
+    - key: list-decisions
+      name: List recorded decisions
+      function: listDecisions
+      actionVerb: GET
+      description: >
+        Return the decision ledger for a project with the typed constraint each
+        decision carries, where it was recorded and who took part.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: Key of the Jira project whose ledger to read.
+
+    - key: explain-finding
+      name: Explain a drift finding
+      function: explainFinding
+      actionVerb: GET
+      description: >
+        Return one finding in full, together with the decision it contradicts,
+        the evidence and the people to ask.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: Key of the Jira project the finding belongs to.
+        findingId:
+          title: Finding id
+          type: string
+          required: true
+          description: Id returned by find-drift, for example f-deadline-drift-1a2b3c.
+
+    - key: record-decision
+      name: Record a decision
+      function: recordDecision
+      actionVerb: CREATE
+      description: >
+        Write a decision into the project ledger so it becomes checkable drift
+        context for everyone and every agent afterwards.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: Key of the Jira project to record the decision in.
+        statement:
+          title: Decision
+          type: string
+          required: true
+          description: The decision in one sentence someone can act on.
+        kind:
+          title: Constraint type
+          type: string
+          required: false
+          description: One of api-freeze, no-new-dependency, deadline, scope-cut, owner.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: findDrift
+      handler: index.findDrift
+    - key: listDecisions
+      handler: index.listDecisions
+    - key: explainFinding
+      handler: index.explainFinding
+    - key: recordDecision
+      handler: index.recordDecision
+
+resources:
+  - key: frontend
+    path: ui/dist
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.all
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:page:confluence

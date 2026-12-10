@@ -1,0 +1,281 @@
+{
+  "projectKey": "PAY",
+  "projectName": "Payments Platform",
+  "siteName": "acme-demo.atlassian.net",
+  "capturedAt": "2026-12-10T09:30:00Z",
+  "workItems": [
+    {
+      "key": "PAY-412",
+      "summary": "Public REST API: idempotency keys on /charges",
+      "issueType": "Story",
+      "status": "In Progress",
+      "statusCategory": "in-progress",
+      "labels": ["api", "public-api"],
+      "components": ["Checkout API"],
+      "assignee": "dana.lee",
+      "fixVersions": ["v2.5"],
+      "updatedAt": "2026-12-08T16:20:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-412"
+    },
+    {
+      "key": "PAY-420",
+      "summary": "Public REST API: cursor pagination for /charges",
+      "issueType": "Story",
+      "status": "In Review",
+      "statusCategory": "in-progress",
+      "labels": ["api", "public-api"],
+      "components": ["Checkout API"],
+      "assignee": "priya.n",
+      "fixVersions": ["v2.5"],
+      "updatedAt": "2026-12-06T11:05:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-420"
+    },
+    {
+      "key": "PAY-455",
+      "summary": "CSV export endpoint for finance reconciliation",
+      "issueType": "Story",
+      "status": "In Progress",
+      "statusCategory": "in-progress",
+      "labels": ["export", "csv"],
+      "components": ["Reporting"],
+      "assignee": "marco.russo",
+      "fixVersions": ["v2.5"],
+      "updatedAt": "2026-12-09T08:40:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-455"
+    },
+    {
+      "key": "PAY-501",
+      "summary": "CSV export: streaming writer for large accounts",
+      "issueType": "Sub-task",
+      "status": "To Do",
+      "statusCategory": "todo",
+      "labels": ["export", "csv"],
+      "components": ["Reporting"],
+      "assignee": null,
+      "fixVersions": ["v2.5"],
+      "updatedAt": "2026-12-04T09:10:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-501"
+    },
+    {
+      "key": "PAY-498",
+      "summary": "Checkout service: retry hardening for saved cards",
+      "issueType": "Task",
+      "status": "In Progress",
+      "statusCategory": "in-progress",
+      "labels": ["checkout"],
+      "components": ["Checkout API"],
+      "assignee": "marco.russo",
+      "fixVersions": ["v2.5"],
+      "updatedAt": "2026-12-03T14:00:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-498"
+    },
+    {
+      "key": "PAY-470",
+      "summary": "Refunds migration: ledger backfill",
+      "issueType": "Story",
+      "status": "In Progress",
+      "statusCategory": "in-progress",
+      "labels": ["refunds"],
+      "components": ["Ledger"],
+      "assignee": "marco.russo",
+      "fixVersions": ["v2.6"],
+      "updatedAt": "2026-12-07T10:15:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-470"
+    },
+    {
+      "key": "PAY-333",
+      "summary": "GraphQL schema: add PaymentIntent.discounts",
+      "issueType": "Story",
+      "status": "In Progress",
+      "statusCategory": "in-progress",
+      "labels": ["graphql"],
+      "components": ["Checkout API"],
+      "assignee": "priya.n",
+      "fixVersions": ["v2.5"],
+      "updatedAt": "2026-12-05T13:30:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-333"
+    },
+    {
+      "key": "PAY-360",
+      "summary": "Webhook dispatcher: signature v2 rollout",
+      "issueType": "Story",
+      "status": "In Progress",
+      "statusCategory": "in-progress",
+      "labels": ["webhooks"],
+      "components": ["Gateway"],
+      "assignee": "dana.lee",
+      "fixVersions": ["v2.6"],
+      "updatedAt": "2026-12-01T07:45:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-360"
+    },
+    {
+      "key": "PAY-310",
+      "summary": "Legacy webhook retry policy",
+      "issueType": "Bug",
+      "status": "Done",
+      "statusCategory": "done",
+      "labels": ["webhooks"],
+      "components": ["Gateway"],
+      "assignee": "dana.lee",
+      "fixVersions": ["v2.4"],
+      "updatedAt": "2026-10-21T15:00:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-310"
+    },
+    {
+      "key": "PAY-380",
+      "summary": "v2.5 release tracking",
+      "issueType": "Epic",
+      "status": "In Progress",
+      "statusCategory": "in-progress",
+      "labels": ["release"],
+      "components": [],
+      "assignee": "dana.lee",
+      "fixVersions": ["v2.5"],
+      "updatedAt": "2026-12-09T17:00:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-380"
+    },
+    {
+      "key": "PAY-290",
+      "summary": "Ledger: double-entry invariants",
+      "issueType": "Task",
+      "status": "Done",
+      "statusCategory": "done",
+      "labels": ["ledger"],
+      "components": ["Ledger"],
+      "assignee": "priya.n",
+      "fixVersions": ["v2.4"],
+      "updatedAt": "2026-10-18T12:00:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-290"
+    }
+  ],
+  "releases": [
+    {
+      "name": "v2.4",
+      "status": "released",
+      "releaseDate": "2026-10-30T00:00:00Z",
+      "workItemKeys": ["PAY-310", "PAY-290"],
+      "url": "https://acme-demo.atlassian.net/projects/PAY/versions/10024"
+    },
+    {
+      "name": "v2.5",
+      "status": "unreleased",
+      "releaseDate": "2026-12-04T00:00:00Z",
+      "workItemKeys": ["PAY-412", "PAY-420", "PAY-455", "PAY-501", "PAY-498", "PAY-333"],
+      "url": "https://acme-demo.atlassian.net/projects/PAY/versions/10025"
+    },
+    {
+      "name": "v2.6",
+      "status": "unreleased",
+      "releaseDate": null,
+      "workItemKeys": ["PAY-470", "PAY-360"],
+      "url": "https://acme-demo.atlassian.net/projects/PAY/versions/10026"
+    }
+  ],
+  "pullRequests": [
+    {
+      "id": "881",
+      "title": "feat(checkout): saved-card retries via Stripe SDK",
+      "url": "https://bitbucket.org/acme/payments/pull-requests/881",
+      "state": "merged",
+      "workItemKey": "PAY-498",
+      "files": ["services/checkout/package.json", "services/checkout/src/stripe.ts"],
+      "addedDependencies": ["stripe@14.2.0"],
+      "openedAt": "2026-12-03T09:20:00Z",
+      "author": "marco.russo"
+    },
+    {
+      "id": "872",
+      "title": "chore(checkout): bump axios to 1.7.9",
+      "url": "https://bitbucket.org/acme/payments/pull-requests/872",
+      "state": "merged",
+      "workItemKey": "PAY-498",
+      "files": ["services/checkout/package.json"],
+      "addedDependencies": [],
+      "openedAt": "2026-11-21T10:00:00Z",
+      "author": "dana.lee"
+    },
+    {
+      "id": "890",
+      "title": "feat(api): idempotency keys on /charges",
+      "url": "https://bitbucket.org/acme/payments/pull-requests/890",
+      "state": "open",
+      "workItemKey": "PAY-412",
+      "files": ["services/api/src/routes/charges.ts", "services/api/src/idempotency.ts"],
+      "addedDependencies": [],
+      "openedAt": "2026-12-08T16:10:00Z",
+      "author": "dana.lee"
+    },
+    {
+      "id": "861",
+      "title": "feat(export): CSV writer for finance",
+      "url": "https://bitbucket.org/acme/payments/pull-requests/861",
+      "state": "open",
+      "workItemKey": "PAY-455",
+      "files": ["services/reporting/src/csv.ts"],
+      "addedDependencies": [],
+      "openedAt": "2026-11-25T11:40:00Z",
+      "author": "marco.russo"
+    }
+  ],
+  "comments": [
+    {
+      "id": "10001",
+      "workItemKey": "PAY-380",
+      "body": "Timeline check: we decided v2.5 ships on 2026-11-27, before the partner integration window closes.",
+      "author": "dana.lee",
+      "createdAt": "2026-10-30T08:15:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-380?focusedCommentId=10001"
+    },
+    {
+      "id": "10002",
+      "workItemKey": "PAY-412",
+      "body": "Decision: we freeze the public REST API for v2.5. No changes to the public endpoints until after the holiday release. @priya.n @marco.russo please plan around this.",
+      "author": "dana.lee",
+      "createdAt": "2026-11-20T10:02:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-412?focusedCommentId=10002"
+    },
+    {
+      "id": "10003",
+      "workItemKey": "PAY-498",
+      "body": "We decided not to add any new third-party dependencies to the checkout service this quarter.",
+      "author": "marco.russo",
+      "createdAt": "2026-11-12T13:26:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-498?focusedCommentId=10003"
+    },
+    {
+      "id": "10004",
+      "workItemKey": "PAY-455",
+      "body": "We're cutting CSV export from v2.5 so the team can focus on the API freeze work. It can come back in v2.6 if finance still needs it.",
+      "author": "priya.n",
+      "createdAt": "2026-11-19T09:48:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-455?focusedCommentId=10004"
+    },
+    {
+      "id": "10005",
+      "workItemKey": "PAY-470",
+      "body": "DRI for the refunds migration is @priya.n — she'll run the ledger backfill review with finance next week.",
+      "author": "dana.lee",
+      "createdAt": "2026-11-25T15:30:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-470?focusedCommentId=10005"
+    },
+    {
+      "id": "10006",
+      "workItemKey": "PAY-360",
+      "body": "We decided not to add any new third-party dependencies to the webhook dispatcher until the gateway rewrite lands.",
+      "author": "dana.lee",
+      "createdAt": "2026-10-05T11:12:00Z",
+      "url": "https://acme-demo.atlassian.net/browse/PAY-360?focusedCommentId=10006"
+    }
+  ],
+  "pages": [
+    {
+      "id": "884422",
+      "title": "Payments — release decisions",
+      "spaceKey": "PAY",
+      "body": "This page records release-level decisions for the payments platform so they survive the next planning cycle.\n\n:::decision\nkind: deadline\ntarget: v2.5\ndate: 2026-12-18\nstatement: Ship v2.5 on 18 December, two days before the freeze window\n:::\n\nOpen questions belong in the comments of the linked ticket, not here.",
+      "url": "https://acme-demo.atlassian.net/wiki/spaces/PAY/pages/884422",
+      "updatedAt": "2026-11-04T16:45:00Z",
+      "contributors": ["dana.lee", "priya.n"]
+    }
+  ]
+}

@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Driftwatch — PAY</title>
+<style>:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #141a24;
+  --ink-soft: #47505f;
+  --muted: #6b7484;
+  --line: #e2e6ec;
+  --accent: #4553c8;
+  --accent-soft: #eef0fd;
+  --risk: #b42318;
+  --risk-soft: #fef3f2;
+  --watch: #b54708;
+  --watch-soft: #fff7e8;
+  --ok: #067647;
+  --ok-soft: #ecfdf3;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(20, 26, 36, 0.04), 0 8px 24px rgba(20, 26, 36, 0.05);
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans SC", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.app {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+
+.app--loading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  padding-top: 80px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 4px 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-size: 15px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+}
+
+.project {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.mode {
+  margin-left: auto;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: #fff;
+}
+
+.mode--forge {
+  color: var(--ok);
+  border-color: #b7e4c7;
+  background: var(--ok-soft);
+}
+
+/* Verdict */
+.verdict {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 22px 16px;
+  box-shadow: var(--shadow);
+}
+
+.verdict--at-risk {
+  border-left-color: var(--risk);
+  background: linear-gradient(180deg, var(--risk-soft), #fff 70%);
+}
+
+.verdict--watch {
+  border-left-color: var(--watch);
+  background: linear-gradient(180deg, var(--watch-soft), #fff 70%);
+}
+
+.verdict--aligned {
+  border-left-color: var(--ok);
+  background: linear-gradient(180deg, var(--ok-soft), #fff 70%);
+}
+
+.verdict__level {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.verdict--at-risk .verdict__level {
+  color: var(--risk);
+}
+
+.verdict--watch .verdict__level {
+  color: var(--watch);
+}
+
+.verdict--aligned .verdict__level {
+  color: var(--ok);
+}
+
+.verdict h1 {
+  margin: 4px 0 14px;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 640;
+}
+
+.verdict__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat__value {
+  font-size: 18px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab--active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+.count {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  text-align: center;
+}
+
+.tabs__generated {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Layout */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.column {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Filters + cards */
+.filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chip--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.card:hover {
+  border-color: #c8cfdd;
+}
+
+.card--selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.card__title {
+  font-weight: 560;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.card__meta {
+  grid-column: 2;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.empty {
+  color: var(--muted);
+  padding: 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Severity pills */
+.pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.pill--critical {
+  background: #7a1a12;
+  color: #fff;
+}
+
+.pill--high {
+  background: var(--risk-soft);
+  color: var(--risk);
+  border: 1px solid #fbd5d1;
+}
+
+.pill--medium {
+  background: var(--watch-soft);
+  color: var(--watch);
+  border: 1px solid #f6dfb2;
+}
+
+.pill--low {
+  background: #f2f4f7;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+}
+
+/* Detail */
+.detail {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px 22px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 16px;
+}
+
+.detail--empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail__score {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.detail h2 {
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin: 8px 0 10px;
+}
+
+.detail h3 {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 18px 0 6px;
+}
+
+.detail__body,
+.detail__next {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.detail__next {
+  color: var(--ink);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.evidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.evidence li {
+  font-size: 12.5px;
+  display: grid;
+  gap: 1px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fcfcfd;
+}
+
+.evidence__detail {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.evidence time {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--line);
+  background: #fafbfc;
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.quote footer {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.chips {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips li {
+  font-size: 12px;
+  background: #f2f4f7;
+  border-radius: 999px;
+  padding: 3px 10px;
+  color: var(--ink-soft);
+}
+
+/* Ledger */
+.ledger {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ledger th {
+  text-align: left;
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfbfc;
+}
+
+.ledger td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #eef1f5;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+
+.ledger tr:last-child td {
+  border-bottom: none;
+}
+
+.ledger__row--superseded td {
+  opacity: 0.62;
+}
+
+.nowrap {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.kind {
+  font-size: 11.5px;
+  background: #f2f4f7;
+  border-radius: 6px;
+  padding: 2px 7px;
+  color: var(--ink-soft);
+}
+
+.tag {
+  margin-left: 6px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--watch);
+  border: 1px solid #f6dfb2;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.linkbutton {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.linkbutton:hover {
+  color: var(--accent);
+}
+
+/* Record form */
+.record {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 1fr 200px auto;
+  gap: 10px 12px;
+  align-items: end;
+  box-shadow: var(--shadow);
+}
+
+.record__head {
+  grid-column: 1 / -1;
+}
+
+.record__head h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.record__head p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.record label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.record input,
+.record select {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.record input:focus,
+.record select:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.primary {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  background: #aab1bd;
+  border-color: #aab1bd;
+  cursor: not-allowed;
+}
+
+.hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--risk);
+  font-size: 12.5px;
+}
+
+.footer {
+  margin-top: 26px;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .record {
+    grid-template-columns: 1fr;
+  }
+  .verdict__stats {
+    gap: 18px;
+  }
+}
+</style>
+</head><body><div class="app"><header class="topbar"><div class="brand"><span class="logo" aria-hidden="true">◈</span><span class="brand__name">Driftwatch</span></div><div class="project"><strong>PAY</strong> · Payments Platform</div><div class="mode mode--snapshot">demo snapshot</div></header><section class="verdict verdict--at-risk"><div class="verdict__level">At risk</div><h1>3 places where the written decision and the live work disagree</h1><div class="verdict__stats"><div class="stat"><span class="stat__value">7</span><span class="stat__label">decisions</span></div><div class="stat"><span class="stat__value">7</span><span class="stat__label">machine-checkable</span></div><div class="stat"><span class="stat__value">9</span><span class="stat__label">open items</span></div><div class="stat"><span class="stat__value">4</span><span class="stat__label">pull requests</span></div><div class="stat"><span class="stat__value">7</span><span class="stat__label">sources read</span></div></div></section><nav class="tabs"><button type="button" class="tab tab--active">Radar <span class="count">7</span></button><button type="button" class="tab">Ledger <span class="count">7</span></button><span class="tabs__generated">as of 10 Dec 2026</span></nav><main class="grid"><div class="column"><div class="filters" role="group" aria-label="Filter findings"><button type="button" class="chip chip--active">All</button><button type="button" class="chip">High</button><button type="button" class="chip">Medium</button><button type="button" class="chip">Low</button></div><ul class="cards"><li><button type="button" class="card card--selected" aria-pressed="true"><span class="pill pill--high">High</span><span class="card__title">Dependency freeze is leaking into 2 pull requests</span><span class="card__meta">Dependency freeze · decision dec-16dsmx</span></button></li><li><button type="button" class="card" aria-pressed="false"><span class="pill pill--high">High</span><span class="card__title">public-rest-api freeze vs. 2 open work items</span><span class="card__meta">API freeze · decision dec-467vxb</span></button></li><li><button type="button" class="card" aria-pressed="false"><span class="pill pill--high">High</span><span class="card__title">v2.5 date drifted 14 days from the decision</span><span class="card__meta">Deadline · decision dec-1e8n9s</span></button></li><li><button type="button" class="card" aria-pressed="false"><span class="pill pill--medium">Medium</span><span class="card__title">“csv export” was cut but is still in v2.5</span><span class="card__meta">Scope cut · decision dec-18br6i</span></button></li><li><button type="button" class="card" aria-pressed="false"><span class="pill pill--low">Low</span><span class="card__title">Owner of the refunds migration does not match the assignees</span><span class="card__meta">Owner · decision dec-12ftaf</span></button></li><li><button type="button" class="card" aria-pressed="false"><span class="pill pill--low">Low</span><span class="card__title">Two decisions disagree and neither says it replaces the other</span><span class="card__meta">Superseded decision · decision dec-xa76u0</span></button></li><li><button type="button" class="card" aria-pressed="false"><span class="pill pill--low">Low</span><span class="card__title">66-day-old decision still steering live work</span><span class="card__meta">Stale decision · decision dec-ju1aw3</span></button></li></ul></div><aside class="detail"><div class="detail__head"><span class="pill pill--high">High</span><span class="detail__score">confidence 95%</span></div><h2>Dependency freeze is leaking into 2 pull requests</h2><p class="detail__body">“We decided not to add any new third-party dependencies to the checkout service this quarter” (12 Nov 2026) froze new dependencies. Since then 2 pull requests touched dependency manifests and added 1 package (stripe@14.2.0).</p><h3>What to do</h3><p class="detail__next">Either renew the freeze explicitly (a new decision that names the exceptions) or revert the added dependency before the release ships, so the written decision and the code agree again.</p><h3>Evidence</h3><ul class="evidence"><li><a href="https://acme-demo.atlassian.net/browse/PAY-498?focusedCommentId=10003" target="_blank" rel="noreferrer">PAY-498 comment</a><span class="evidence__detail">Recorded by marco.russo</span><time dateTime="2026-11-12T13:26:00Z">12 Nov 2026</time></li><li><a href="https://bitbucket.org/acme/payments/pull-requests/881" target="_blank" rel="noreferrer">feat(checkout): saved-card retries via Stripe SDK</a><span class="evidence__detail">merged · adds stripe@14.2.0</span><time dateTime="2026-12-03T09:20:00Z">3 Dec 2026</time></li><li><a href="https://bitbucket.org/acme/payments/pull-requests/872" target="_blank" rel="noreferrer">chore(checkout): bump axios to 1.7.9</a><span class="evidence__detail">merged · edits a dependency manifest</span><time dateTime="2026-11-21T10:00:00Z">21 Nov 2026</time></li></ul><h3>Decision on record</h3><blockquote class="quote">“We decided not to add any new third-party dependencies to the checkout service this quarter.”<footer>PAY-498 comment · 12 Nov 2026 · Dependency freeze</footer></blockquote><h3>Ask</h3><ul class="chips"><li>marco.russo</li></ul></aside></main><footer class="footer">Deterministic engine · same output on every run · reads only what the viewer can already see.</footer></div></body></html>

@@ -1,0 +1,35 @@
+{
+  "name": "driftwatch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Driftwatch — decision drift radar for Jira, built on Atlassian Forge with Teamwork Graph context and a Rovo MCP server.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "report": "tsx scripts/report.ts",
+    "preview:html": "tsx scripts/render-preview.tsx",
+    "dev:ui": "vite --config ui/vite.config.ts",
+    "build:ui": "vite build --config ui/vite.config.ts",
+    "lint:forge": "forge lint"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^1.6.5",
+    "@forge/resolver": "^1.8.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}
