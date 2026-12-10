@@ -1,6 +1,6 @@
 import api, { route } from '@forge/api';
-import { adfToText, storageToText } from './adf.js';
-import { linkedPullRequests, workItemAri } from './twg.js';
+import { adfToText, storageToText } from './adf';
+import { linkedPullRequests, workItemAri } from './twg';
 import type {
   CommentRecord,
   IssueStatusCategory,
@@ -9,7 +9,7 @@ import type {
   PullRequest,
   Release,
   WorkItem,
-} from '../core/types.js';
+} from '../core/types';
 
 /** Where Driftwatch gets its snapshot. One interface, two implementations. */
 export interface RadarDataSource {
@@ -81,11 +81,24 @@ export class ForgeDataSource implements RadarDataSource {
   private async issues(projectKey: string): Promise<WorkItem[]> {
     const jql = `project = "${projectKey}" ORDER BY updated DESC`;
     const fields = 'summary,status,labels,components,assignee,fixVersions,updated,issuetype';
-    const response = await api.asUser().requestJira(
-      route`/rest/api/3/search/jql?jql=${jql}&maxResults=${MAX_ISSUES}&fields=${fields}`,
-    );
+    let response;
+    try {
+      response = await api.asUser().requestJira(
+        route`/rest/api/3/search/jql?jql=${jql}&maxResults=${MAX_ISSUES}&fields=${fields}`,
+      );
+    } catch (error) {
+      // Never let a Forge auth error escape: the platform reads a raw 401 as a
+      // lost consent and re-prompts, which loops. Surface a plain message.
+      throw new Error(
+        `Jira could not be read for ${projectKey} (${(error as Error).message}). ` +
+          'Check that this account can see the project and has granted Driftwatch access.',
+      );
+    }
     if (!response.ok) {
-      throw new Error(`Jira search failed for ${projectKey}: ${response.status}`);
+      throw new Error(
+        `Jira could not be read for ${projectKey} (HTTP ${response.status}). ` +
+          'Check that this account can see the project and has granted Driftwatch access.',
+      );
     }
     const body = (await response.json()) as { issues?: JiraIssue[] };
     return (body.issues ?? []).map((issue) => {
@@ -107,9 +120,15 @@ export class ForgeDataSource implements RadarDataSource {
   }
 
   private async releases(projectKey: string): Promise<Release[]> {
-    const response = await api.asUser().requestJira(
-      route`/rest/api/3/project/${projectKey}/versions`,
-    );
+    let response;
+    try {
+      response = await api.asUser().requestJira(
+        route`/rest/api/3/project/${projectKey}/versions`,
+      );
+    } catch (error) {
+      console.warn('[driftwatch] Jira versions unavailable:', (error as Error).message);
+      return [];
+    }
     if (!response.ok) return [];
     const versions = (await response.json()) as Array<{
       id: string;
@@ -133,9 +152,15 @@ export class ForgeDataSource implements RadarDataSource {
     // wider costs API calls without adding ledger entries.
     const candidates = issues.slice(0, 60);
     for (const issue of candidates) {
-      const response = await api.asUser().requestJira(
-        route`/rest/api/3/issue/${issue.key}/comment?maxResults=${MAX_COMMENTS_PER_ISSUE}&orderBy=-created`,
-      );
+      let response;
+      try {
+        response = await api.asUser().requestJira(
+          route`/rest/api/3/issue/${issue.key}/comment?maxResults=${MAX_COMMENTS_PER_ISSUE}&orderBy=-created`,
+        );
+      } catch (error) {
+        console.warn('[driftwatch] comments unavailable for', issue.key, (error as Error).message);
+        continue;
+      }
       if (!response.ok) continue;
       const body = (await response.json()) as {
         comments?: Array<{
@@ -163,9 +188,17 @@ export class ForgeDataSource implements RadarDataSource {
 
   private async pages(): Promise<PageRecord[]> {
     const cql = 'type=page AND (text~":::decision" OR title~"decision")';
-    const response = await api.asUser().requestJira(
-      route`/wiki/rest/api/content/search?cql=${cql}&limit=${MAX_PAGES}&expand=body.storage,version,history`,
-    );
+    let response;
+    try {
+      // Confluence content is read through the Confluence API; asking the Jira
+      // token service for a /wiki path is what produced a 401 here.
+      response = await api.asUser().requestConfluence(
+        route`/rest/api/content/search?cql=${cql}&limit=${MAX_PAGES}&expand=body.storage,version,history`,
+      );
+    } catch (error) {
+      console.warn('[driftwatch] Confluence pages unavailable:', (error as Error).message);
+      return [];
+    }
     if (!response.ok) return [];
     const body = (await response.json()) as {
       results?: Array<{

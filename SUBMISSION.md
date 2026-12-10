@@ -8,7 +8,8 @@ Ship with confidence.** Nothing here has been submitted to Devpost.
 - **Deadline:** 22 Dec 2026, 12:00 PT (23 Dec, 04:00 Bangkok)
 - **Repo:** _to publish (public, MIT)_
 - **Video:** _to record — script in `docs/DEMO.md` (target 2:40)_
-- **Installation link:** _needs `forge deploy` + `forge install` on the user's Atlassian site_
+- **Installation link:** in `docs/DEPLOYMENT.md` (deployed, installed and tested on 11 Dec 2026)
+- **App ID:** `ari:cloud:ecosystem::app/6155b1e1-8b0c-4dfa-ae0f-03c619dc9cbd`
 
 ---
 
@@ -141,7 +142,8 @@ steps). These are the fields the form actually asks for, with answers ready.
 
 - Project name: `Driftwatch`
 - Elevator pitch (200 chars): `A decision drift radar for Jira: it types the decisions in your comments and Confluence pages, then shows exactly where the live work has drifted from what the team decided.`
-- Thumbnail: 3:2 JPG/PNG, 5 MB max — needs an image (see note below).
+- Thumbnail: 3:2 JPG/PNG, 5 MB max — `docs/thumbnail-3x2.png` (1600×1067, a real
+  screenshot of the deployed app on the live Jira site).
 
 **Step 2 — Project details (public)**
 
@@ -160,9 +162,9 @@ steps). These are the fields the form actually asks for, with answers ready.
 | Organization name | N/A |
 | Project start date | 2026-12-11 (first commit) |
 | New or existing | New |
-| Installation link URL | _after `forge deploy` + share_ |
+| Installation link URL | `docs/DEPLOYMENT.md` — current signed link, sharing on for Jira + Confluence |
 | Testing instructions | Judge steps in this file |
-| **App ID (Developer Console)** | _printed by `forge register`_ |
+| **App ID (Developer Console)** | `ari:cloud:ecosystem::app/6155b1e1-8b0c-4dfa-ae0f-03c619dc9cbd` |
 | How it meets the technology requirement | See section above |
 | Category | Apps for Software Teams |
 | Why this category | "The product exists for one software-team moment: shipping. It reads the decisions a dev team already writes and checks them against the release it is about to ship." |
@@ -177,7 +179,8 @@ steps). These are the fields the form actually asks for, with answers ready.
 
 ### Thumbnail
 
-There is no screenshot yet because the app has not been deployed to a site. Once
-the demo site is up, take a 3:2 crop of the verdict banner + top two findings
-(1600×1067) and use it. Do not ship a mockup as if it were the product.
+`docs/thumbnail-3x2.png` (1600×1067, 3:2) is a real screenshot of the deployed
+app: the verdict banner with the top three findings, taken on the live Jira site
+(Tally Dev). `docs/DEPLOYMENT.md` records how it was produced and how to retake
+it after a UI change.
 

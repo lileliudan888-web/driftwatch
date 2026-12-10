@@ -1,9 +1,17 @@
 # Driftwatch — decision drift radar for Jira.
-# Replace app.id after `forge register` (see README).
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/6155b1e1-8b0c-4dfa-ae0f-03c619dc9cbd
   runtime:
     name: nodejs22.x
+  # Rovo discovery metadata (required with rovo:mcp from 5 Jan 2027).
+  rovo:
+    tag: drift
+    description: Finds where Jira and Confluence work has drifted from the team's recorded decisions
+    keywords:
+      - decision-drift
+      - jira
+      - confluence
+      - release-risk
 
 modules:
   jira:projectPage:
@@ -114,6 +122,13 @@ modules:
       handler: index.explainFinding
     - key: recordDecision
       handler: index.recordDecision
+    - key: privacyPolicy
+      handler: index.privacyPolicy
+
+  # Public privacy policy page, linked from the app's distribution page.
+  webtrigger:
+    - key: privacy-policy
+      function: privacyPolicy
 
 resources:
   - key: frontend

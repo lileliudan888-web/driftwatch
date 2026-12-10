@@ -11,8 +11,8 @@ import type {
   ScopeCutConstraint,
   Severity,
   WorkItem,
-} from './types.js';
-import { daysBetween, formatDate, shortHash } from './text.js';
+} from './types';
+import { daysBetween, formatDate, shortHash } from './text';
 
 const SEVERITY_WEIGHT: Record<Severity, number> = {
   critical: 4,

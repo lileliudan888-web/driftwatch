@@ -1,8 +1,8 @@
-import { analyze } from '../core/analyze.js';
-import { toCommentRecord, type RecordedDecision } from '../core/ledger.js';
-import type { Constraint, ProjectState, RadarReport, Severity } from '../core/types.js';
-import { ForgeDataSource, type RadarDataSource } from './data-source.js';
-import { DecisionStore } from './store.js';
+import { analyze } from '../core/analyze';
+import { toCommentRecord, type RecordedDecision } from '../core/ledger';
+import type { Constraint, ProjectState, RadarReport, Severity } from '../core/types';
+import { ForgeDataSource, type RadarDataSource } from './data-source';
+import { DecisionStore } from './store';
 
 const store = new DecisionStore();
 

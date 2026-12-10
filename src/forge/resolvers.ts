@@ -1,11 +1,11 @@
 import Resolver from '@forge/resolver';
-import type { Severity } from '../core/types.js';
+import type { Severity } from '../core/types';
 import {
   addRecordedDecision,
   buildRecordedDecision,
   listRecordedDecisions,
   loadReport,
-} from './service.js';
+} from './service';
 
 interface Context {
   cloudId?: string;

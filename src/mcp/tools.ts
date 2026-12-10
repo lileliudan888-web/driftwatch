@@ -1,9 +1,9 @@
-import type { Severity } from '../core/types.js';
+import type { Severity } from '../core/types';
 import {
   addRecordedDecision,
   buildRecordedDecision,
   loadReport,
-} from '../forge/service.js';
+} from '../forge/service';
 
 /**
  * The same engine, as tools a Rovo custom agent (or any MCP client connected to

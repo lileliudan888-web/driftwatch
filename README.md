@@ -141,7 +141,10 @@ npm run build:ui         # ui/dist, the bundle Forge serves
 
 ## Deploy to a Jira site
 
-Requires Node 20+ and an Atlassian account (a free developer site is enough).
+Deployed and running: see **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for the
+app ID, the developer site, the signed installation link for judges, and the
+exact commands used. Requires Node 20+ and an Atlassian account (a free
+developer site is enough).
 
 ```bash
 npm install -g @forge/cli
@@ -156,8 +159,8 @@ forge install --demo-site        # or install into your own site
 
 Then open a Jira project → **Driftwatch** in the project tabs.
 
-`forge lint` and `forge deploy` need that login; that is the one step this
-repository cannot perform for you.
+`forge lint`, `forge deploy` and `forge install` have been run against a live
+dev site; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## What is verified, and what is not
 
@@ -168,13 +171,21 @@ Verified in this repository, on every run:
 - TypeScript typecheck and the production UI bundle;
 - the rendered UI (`docs/preview.html`), produced from the same component tree.
 
-Needs a real site before the submission is complete (this is honest scoping, not
-a known defect):
+Verified on a live Jira site (11 Dec 2026, `docs/DEPLOYMENT.md`):
 
-- `forge lint` / `forge deploy` / installation link — needs an Atlassian login;
-- the Jira and Confluence REST shapes in `data-source.ts` against a live site;
-- the Teamwork Graph Preview field shapes (read defensively, but untested live);
-- calling the MCP tools from Rovo Studio or an external MCP client.
+- `forge lint` clean, `forge deploy` to production, install into Jira and
+  Confluence, and the judge installation link;
+- the project page reading real Jira work items, comments and versions, and
+  rendering findings with evidence links;
+- **Record a decision** writing into Forge storage and showing up in the ledger.
+
+Still unexercised:
+
+- the Teamwork Graph pull-request query against a site with a connected SCM
+  (no pull requests on the demo site, so that rule stays quiet);
+- calling the MCP tools from Rovo Studio or an external MCP client;
+- Confluence decision pages from the Jira page context (cross-product consent
+  currently degrades to Jira-only; the app logs it and keeps working).
 
 ## Limits
 

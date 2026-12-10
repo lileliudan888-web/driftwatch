@@ -1,5 +1,5 @@
 import { kvs } from '@forge/kvs';
-import type { RecordedDecision } from '../core/ledger.js';
+import type { RecordedDecision } from '../core/ledger';
 
 /**
  * Recorded decisions live in Forge storage, per project. Small, append-only,

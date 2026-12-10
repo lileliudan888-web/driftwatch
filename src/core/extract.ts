@@ -3,9 +3,9 @@ import type {
   Decision,
   PageRecord,
   ProjectState,
-} from './types.js';
-import { parseConstraint, type ParseContext } from './constraints.js';
-import { shortHash, splitSentences, truncate } from './text.js';
+} from './types';
+import { parseConstraint, type ParseContext } from './constraints';
+import { shortHash, splitSentences, truncate } from './text';
 
 interface Cue {
   re: RegExp;

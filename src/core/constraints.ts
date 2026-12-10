@@ -1,4 +1,4 @@
-import type { Constraint } from './types.js';
+import type { Constraint } from './types';
 
 export interface ParseContext {
   /** Labels that exist in the project, lowercase. */

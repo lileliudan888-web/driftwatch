@@ -1,5 +1,5 @@
-import type { Finding, ProjectState, RadarReport, Severity } from './types.js';
-import { extractDecisions } from './extract.js';
+import type { Finding, ProjectState, RadarReport, Severity } from './types';
+import { extractDecisions } from './extract';
 import {
   apiFreezeDrift,
   deadlineDrift,
@@ -8,7 +8,7 @@ import {
   scopeCutDrift,
   silentSupersede,
   staleDecisions,
-} from './rules.js';
+} from './rules';
 
 const SEVERITY_ORDER: Record<Severity, number> = {
   critical: 0,

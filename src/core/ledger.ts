@@ -1,4 +1,4 @@
-import type { CommentRecord, Constraint } from './types.js';
+import type { CommentRecord, Constraint } from './types';
 
 /**
  * Decisions a person records from inside Driftwatch. They are written back in

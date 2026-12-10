@@ -1,5 +1,5 @@
 import api from '@forge/api';
-import type { PullRequest } from '../core/types.js';
+import type { PullRequest } from '../core/types';
 
 /**
  * Teamwork Graph (Preview) access.

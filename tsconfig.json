@@ -10,8 +10,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "jsx": "react-jsx",
-    "types": ["node"],
-    "noEmit": true
+    "types": ["node"]
   },
   "include": ["src", "ui/src", "tests", "scripts"]
 }
