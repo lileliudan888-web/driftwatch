@@ -80,6 +80,11 @@ post-mortem. Driftwatch turns them into a ranked, evidence-linked list.
 Rules are deterministic: the same snapshot always produces the same report
 (asserted in the test suite).
 
+A decision that names a version governs that version only. When Jira has no
+version with that name, `deadline-drift` and `scope-cut-drift` report the
+missing version instead of checking whichever release happens to be the single
+unreleased one; only a decision that names no version falls back that way.
+
 ## Architecture
 
 ```

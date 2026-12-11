@@ -13,7 +13,7 @@ judge a working install.
 | Atlassian account | `lileliudan888@gmail.com` (sign-in method: Google) |
 | Developer site | https://one-atlas-xpui.atlassian.net (free developer site, Jira + Confluence) |
 | Demo project used for testing | `TD` — Tally Dev |
-| Production version deployed | `3.1.0` |
+| Production version deployed | `3.2.0` (11 Dec 2026) — `3.1.0` was the first judged build |
 | Privacy policy (served by the app) | https://6155b1e1-8b0c-4dfa-ae0f-03c619dc9cbd.hello.atlassian-dev.net/x1/xExZGSIfhT-VPoyQvmiP2N4ZV9I |
 
 ## Installation link for judges
@@ -44,7 +44,25 @@ forge webtrigger create -f privacy-policy -s one-atlas-xpui.atlassian.net -e pro
 `forge lint` and `forge deploy` authenticate with `FORGE_EMAIL` and
 `FORGE_API_TOKEN`; the token lives in the operator's vault, not in this repo.
 
+A later code-only release uses the same flow without the approval flag:
+
+```bash
+npm run build:ui
+forge deploy -e production          # 3.2.0, no scope change, installs stay on major version 3
+```
+
+`3.2.0` fixes the release resolver in `src/core/rules.ts`: a decision that names
+a version Jira does not have is now reported as a missing version instead of
+being checked against whichever release happened to be the only unreleased one.
+
 ## Verified on the live site
+
+Re-checked after the `3.2.0` deploy on 11 Dec 2026, 12:33 (Asia/Bangkok): the
+**Driftwatch** tab on Tally Dev (`TD`) loads the new build and renders a live
+verdict — *At risk — 1 place where the written decision and the live work
+disagree* — with 10 decisions / 9 machine-checkable / 9 open items / 0 pull
+requests / 12 sources read. The project has no connected repository at the
+moment, which is why the pull-request count is 0.
 
 - The **Driftwatch** project tab appears under a Jira project (Tally Dev, `TD`)
   and renders a real verdict from live Jira data: *"At risk — 1 place where the

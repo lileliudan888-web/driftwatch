@@ -8,6 +8,7 @@ import type {
   NoNewDependencyConstraint,
   OwnerConstraint,
   ProjectState,
+  Release,
   ScopeCutConstraint,
   Severity,
   WorkItem,
@@ -202,42 +203,131 @@ export function apiFreezeDrift(state: ProjectState, decisions: Decision[]): Find
 /* ------------------------------------------------------------------ */
 /* 3. A date the team decided vs. the date the release actually has    */
 /* ------------------------------------------------------------------ */
+/**
+ * What a release-scoped decision points at.
+ *
+ * `missing` is a real answer, not a failure: the decision named a version
+ * Jira does not have, and the caller must say so rather than check some
+ * other release on its behalf.
+ */
+type ReleaseResolution =
+  | { kind: 'resolved'; release: Release }
+  | { kind: 'missing'; target: string }
+  | { kind: 'unresolved' };
+
+/** A resolution that points at a version, or at a version that is missing. */
+type KnownTarget = Exclude<ReleaseResolution, { kind: 'unresolved' }>;
+
+/** "v2.6", "V2.6" and "2.6" all name the same version. */
+function versionKey(name: string): string {
+  return name.trim().toLowerCase().replace(/^v(?=\d)/, '');
+}
+
+function findRelease(releases: Release[], name: string): Release | undefined {
+  const key = versionKey(name);
+  return releases.find((release) => versionKey(release.name) === key);
+}
+
+/** "the project has v2.4, v2.5" — for the reader of a missing-target finding. */
+function describeVersions(state: ProjectState): string {
+  const names = state.releases.map((r) => r.name);
+  if (names.length === 0) return 'the project has no versions at all';
+  const shown = names.slice(0, 5).join(', ');
+  return `the project has ${shown}${names.length > 5 ? ', …' : ''}`;
+}
+
+function existingVersionsEvidence(state: ProjectState, decision: Decision): Evidence {
+  const anchor = state.releases.find((r) => r.status === 'unreleased') ?? state.releases[0];
+  return {
+    label: 'Versions in this project',
+    url: anchor?.url ?? decision.source.url,
+    detail: state.releases.length
+      ? state.releases
+          .slice(0, 5)
+          .map((r) => `${r.name} ${r.releaseDate ? formatDate(r.releaseDate) : 'no date'}`)
+          .join(' · ')
+      : 'no versions exist',
+  };
+}
+
+/**
+ * Which Jira version a release-scoped decision is about.
+ *
+ * A decision that names a version governs that version and nothing else.
+ * When Jira has no version with that name the answer is `missing` — the old
+ * behaviour of falling through to "the only unreleased version" is what made
+ * a decision about v2.6 surface as a date drift on v2.5. Only a decision
+ * that names no version may fall back to the single unreleased version.
+ */
 function resolveTargetRelease(
   state: ProjectState,
   constraint: DeadlineConstraint | ScopeCutConstraint,
   decision: Decision,
-) {
-  const direct = constraint.target
-    ? state.releases.find((r) => r.name.toLowerCase() === constraint.target!.toLowerCase())
-    : undefined;
-  if (direct) return direct;
+): ReleaseResolution {
+  const target = constraint.target?.trim();
+  if (target) {
+    const direct = findRelease(state.releases, target);
+    return direct ? { kind: 'resolved', release: direct } : { kind: 'missing', target };
+  }
   const inScope = state.releases.filter((r) =>
-    decision.scope.some((s) => r.name.toLowerCase() === s),
+    decision.scope.some((s) => versionKey(r.name) === versionKey(s)),
   );
-  if (inScope.length === 1) return inScope[0];
+  if (inScope.length === 1) return { kind: 'resolved', release: inScope[0]! };
   const unreleased = state.releases.filter((r) => r.status === 'unreleased');
-  return unreleased.length === 1 ? unreleased[0] : undefined;
+  return unreleased.length === 1
+    ? { kind: 'resolved', release: unreleased[0]! }
+    : { kind: 'unresolved' };
+}
+
+function resolutionKey(resolution: ReleaseResolution, decision: Decision): string {
+  if (resolution.kind === 'resolved') return `release:${versionKey(resolution.release.name)}`;
+  if (resolution.kind === 'missing') return `missing:${versionKey(resolution.target)}`;
+  return `unresolved:${decision.id}`;
 }
 
 export function deadlineDrift(state: ProjectState, decisions: Decision[]): Finding[] {
   const out: Finding[] = [];
   // One operative decision per release: the newest one wins, so a release is
   // never reported twice for two generations of the same date.
-  const operative = new Map<string, Decision>();
+  const operative = new Map<string, { decision: Decision; resolution: KnownTarget }>();
   for (const decision of decisions) {
     const c = decision.constraint;
     if (!c || c.kind !== 'deadline') continue;
-    const release = resolveTargetRelease(state, c as DeadlineConstraint, decision);
-    if (!release) continue;
-    const current = operative.get(release.name);
-    if (!current || decision.decidedAt > current.decidedAt) operative.set(release.name, decision);
+    const resolution = resolveTargetRelease(state, c as DeadlineConstraint, decision);
+    if (resolution.kind === 'unresolved') continue;
+    const key = resolutionKey(resolution, decision);
+    const current = operative.get(key);
+    if (!current || decision.decidedAt > current.decision.decidedAt) {
+      operative.set(key, { decision, resolution });
+    }
   }
-  for (const decision of operative.values()) {
-    const c = decision.constraint;
-    if (!c || c.kind !== 'deadline') continue;
-    const constraint = c as DeadlineConstraint;
-    const release = resolveTargetRelease(state, constraint, decision);
-    if (!release) continue;
+  for (const { decision, resolution } of operative.values()) {
+    const constraint = decision.constraint as DeadlineConstraint;
+
+    // The decision named a version that does not exist. Say exactly that:
+    // comparing some other release's date against it invents a drift.
+    if (resolution.kind === 'missing') {
+      out.push(
+        makeFinding({
+          id: findingId('deadline-drift', `${decision.id}:missing-target`),
+          ruleId: 'deadline-drift',
+          severity: 'medium',
+          title: `${resolution.target} is not a version here, but the team decided it ships ${formatDate(constraint.date)}`,
+          detail: `“${decision.statement}” (${formatDate(decision.decidedAt)}) commits ${resolution.target} to ${formatDate(constraint.date)}, but Jira has no version called ${resolution.target} — ${describeVersions(state)}. No release carries that date, so nothing will show it slipping; the date lives only in this sentence.`,
+          recommendation: `Create ${resolution.target} in Jira with ${formatDate(constraint.date)} as its release date, or record a new decision that names the version the team actually ships, so the date is tracked somewhere the team reads.`,
+          decisionId: decision.id,
+          evidence: [
+            decisionEvidence(decision, `Recorded by ${decision.source.author}`),
+            existingVersionsEvidence(state, decision),
+          ],
+          askPeople: [...new Set(decision.participants)].slice(0, 4),
+          confidence: 0.85,
+        }),
+      );
+      continue;
+    }
+
+    const release = resolution.release;
 
     if (!release.releaseDate) {
       out.push(
@@ -293,8 +383,33 @@ export function scopeCutDrift(state: ProjectState, decisions: Decision[]): Findi
     const c = decision.constraint;
     if (!c || c.kind !== 'scope-cut') continue;
     const constraint = c as ScopeCutConstraint;
-    const release = resolveTargetRelease(state, constraint, decision);
+    const resolution = resolveTargetRelease(state, constraint, decision);
     const tokens = constraint.item.split(/\s+/).filter((t) => t.length > 3);
+
+    // The cut names a version Jira does not have: report that, instead of
+    // testing the cut against whichever release happened to be unreleased.
+    if (resolution.kind === 'missing') {
+      out.push(
+        makeFinding({
+          id: findingId('scope-cut-drift', `${decision.id}:missing-target`),
+          ruleId: 'scope-cut-drift',
+          severity: 'medium',
+          title: `${resolution.target} is not a version here, so the “${constraint.item}” cut is not being enforced`,
+          detail: `“${decision.statement}” (${formatDate(decision.decidedAt)}) cuts ${constraint.item} from ${resolution.target}, but Jira has no version called ${resolution.target} — ${describeVersions(state)}. There is no such release to take ${constraint.item} work out of, so the cut is visible only in this sentence.`,
+          recommendation: `Create ${resolution.target}, or record the cut against the version that actually holds this scope, so ${constraint.item} work can be found and removed from it.`,
+          decisionId: decision.id,
+          evidence: [
+            decisionEvidence(decision, `Recorded by ${decision.source.author}`),
+            existingVersionsEvidence(state, decision),
+          ],
+          askPeople: [...new Set(decision.participants)].slice(0, 4),
+          confidence: 0.85,
+        }),
+      );
+      continue;
+    }
+
+    const release = resolution.kind === 'resolved' ? resolution.release : undefined;
 
     const stillIn = state.workItems.filter((item) => {
       if (release && !release.workItemKeys.includes(item.key)) return false;

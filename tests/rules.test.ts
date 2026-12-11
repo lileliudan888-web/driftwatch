@@ -188,6 +188,131 @@ describe('deadlineDrift', () => {
   });
 });
 
+describe('target release resolution', () => {
+  const pageWith = (body: string) =>
+    page({ id: '900', title: 'Payments — release decisions', body });
+
+  it('does not fall back to another unreleased version when the named version is missing', () => {
+    // The decision names v2.6, which Jira does not have. v2.5 is the only
+    // unreleased version, so the old resolver compared v2.5 against a date
+    // decided for v2.6 and reported a drift that never existed.
+    const s = state({
+      pages: [
+        pageWith(
+          [
+            ':::decision',
+            'kind: deadline',
+            'target: v2.6',
+            'date: 2026-12-18',
+            'statement: Ship v2.6 on 18 December',
+            ':::',
+          ].join('\n'),
+        ),
+      ],
+      releases: [
+        release({ name: 'v2.4', status: 'released', releaseDate: '2026-10-30T00:00:00Z' }),
+        release({ name: 'v2.5', releaseDate: '2026-12-04T00:00:00Z' }),
+      ],
+    });
+    const findings = deadlineDrift(s, decisionsOf(s));
+    expect(findings).toHaveLength(1);
+    const [finding] = findings;
+    expect(finding?.severity).toBe('medium');
+    expect(finding?.title).toContain('v2.6');
+    expect(finding?.title).not.toContain('drifted');
+    expect(finding?.detail).toContain('18 Dec 2026');
+    expect(finding?.detail).toContain('v2.6');
+  });
+
+  it('still compares against the only unreleased version when no version is named', () => {
+    const s = state({
+      pages: [
+        pageWith(
+          [
+            ':::decision',
+            'kind: deadline',
+            'date: 2026-12-18',
+            'statement: Ship the next release on 18 December',
+            ':::',
+          ].join('\n'),
+        ),
+      ],
+      releases: [release({ name: 'v2.5', releaseDate: '2026-12-04T00:00:00Z' })],
+    });
+    const [finding] = deadlineDrift(s, decisionsOf(s));
+    expect(finding?.severity).toBe('high');
+    expect(finding?.title).toContain('v2.5');
+    expect(finding?.title).toContain('drifted');
+  });
+
+  it('says nothing when an unnamed target is ambiguous between two unreleased versions', () => {
+    const s = state({
+      pages: [
+        pageWith(
+          [
+            ':::decision',
+            'kind: deadline',
+            'date: 2026-12-18',
+            'statement: Ship the next release on 18 December',
+            ':::',
+          ].join('\n'),
+        ),
+      ],
+      releases: [
+        release({ name: 'v2.5', releaseDate: '2026-12-04T00:00:00Z' }),
+        release({ name: 'v2.6', releaseDate: '2027-01-15T00:00:00Z' }),
+      ],
+    });
+    expect(deadlineDrift(s, decisionsOf(s))).toHaveLength(0);
+  });
+
+  it('matches a version name with or without its leading v', () => {
+    const s = state({
+      pages: [
+        pageWith(
+          [
+            ':::decision',
+            'kind: deadline',
+            'target: 2.6',
+            'date: 2026-12-18',
+            'statement: Ship v2.6 on 18 December',
+            ':::',
+          ].join('\n'),
+        ),
+      ],
+      releases: [release({ name: 'v2.6', releaseDate: '2026-12-20T00:00:00Z' })],
+    });
+    const [finding] = deadlineDrift(s, decisionsOf(s));
+    expect(finding?.title).toContain('v2.6');
+    expect(finding?.title).toContain('drifted');
+  });
+
+  it('reports a scope cut against a missing version instead of the wrong release', () => {
+    const s = state({
+      pages: [
+        pageWith(
+          [
+            ':::decision',
+            'kind: scope-cut',
+            'target: v2.6',
+            'item: csv export',
+            'statement: Cut CSV export from v2.6',
+            ':::',
+          ].join('\n'),
+        ),
+      ],
+      releases: [release({ name: 'v2.5', workItemKeys: ['PAY-5'] })],
+      workItems: [item({ key: 'PAY-5', summary: 'CSV export for finance', labels: ['export'] })],
+    });
+    const findings = scopeCutDrift(s, decisionsOf(s));
+    expect(findings).toHaveLength(1);
+    const [finding] = findings;
+    expect(finding?.severity).toBe('medium');
+    expect(finding?.title).toContain('v2.6');
+    expect(finding?.detail).not.toContain('still in v2.5');
+  });
+});
+
 describe('scopeCutDrift', () => {
   it('flags work that is still in the release', () => {
     const s = state({
